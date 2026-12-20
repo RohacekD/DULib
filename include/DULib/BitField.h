@@ -58,7 +58,7 @@ public:
 	{
 	}
 
-	constexpr BitField(const BitField&& other) noexcept
+	constexpr BitField(BitField&& other) noexcept
 		: m_Flags(other.m_Flags)
 	{
 	}
