@@ -133,7 +133,7 @@ public:
 		return ret;
 	}
 
-	[[nodiscard]] constexpr BitField operator~() const noexcept{
+	[[nodiscard]] constexpr BitField operator~() const noexcept {
 		constexpr auto mask = GetMaskForUnusedBits();
 		// unused bits should be set to 0 all the time so 
 		// negating them and then xor-ing with mask should set them back to false
@@ -148,7 +148,7 @@ public:
 	// Checks
 	[[nodiscard]] constexpr bool all() const noexcept {
 		constexpr auto mask = GetMaskForUnusedBits();
-		return static_cast<value_type>(~(m_Flags^mask)) == 0;
+		return static_cast<value_type>(~(m_Flags ^ mask)) == 0;
 	}
 	[[nodiscard]] constexpr bool any() const noexcept { return !none(); }
 	[[nodiscard]] constexpr bool none() const noexcept { return m_Flags == 0; }
@@ -162,9 +162,9 @@ public:
 		std::string ret;
 		ret.resize(GetUsedBits());
 		std::fill(ret.begin(), ret.end(), zero);
-		for (int i = GetUsedBits() -1; i >= 0; --i)
+		for (int i = GetUsedBits() - 1; i >= 0; --i)
 		{
-			if ((1 << i)&m_Flags)
+			if ((1 << i) & m_Flags)
 			{
 				ret[GetUsedBits() - 1 - i] = one;
 			}
