@@ -1,6 +1,11 @@
 #pragma once
 
 #include <type_traits>
+#include <string>
+#include <initializer_list>
+#include <ostream>
+#include <istream>
+#include <cstddef>
 
 namespace DULib {
 /**
