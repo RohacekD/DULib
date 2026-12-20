@@ -7,6 +7,7 @@ using distance = DULib::StrongType<float, struct distance_tag>;
 using velocity = DULib::StrongType<float, struct velocity_tag>;
 using time_type = DULib::StrongType<float, struct time_tag>;
 using acceleration = DULib::StrongType<float, struct acceleration_tag>;
+using counter = DULib::StrongType<unsigned int, struct counter_tag>;
 
 velocity multiply(time_type, acceleration);
 velocity add(velocity, velocity);
@@ -25,6 +26,9 @@ distance multiply(distance, float);
 distance divide(distance, float);
 velocity divide(distance, time_type);
 time_type subtract(time_type, float);
+
+auto increment(counter) -> counter;
+auto decrement(counter) -> counter;
 
 static_assert(std::is_same_v<velocity, decltype(std::declval<time_type>() * std::declval<acceleration>())>);
 static_assert(std::is_same_v<velocity, decltype(std::declval<velocity>() + std::declval<velocity>())>);
@@ -171,6 +175,30 @@ TEST_CASE("StrongType comparisons", "[StrongType][comparisons]") {
 	REQUIRE(v2 >= v1);
 }
 
+
+TEST_CASE("StrongType increment/decrement", "[StrongType][increment/decrement]") {
+	static_assert(DULib::has_increment<counter>);
+	static_assert(DULib::has_decrement<counter>);
+
+	counter c1{ 0 };
+	decltype(auto) c2 = ++c1;
+	static_assert(std::is_same_v<decltype(c2), counter&>);
+	REQUIRE(c1.get() == 1);
+
+	decltype(auto) c3 = c1++;
+	static_assert(std::is_same_v<decltype(c3), counter>);
+	REQUIRE(c3.get() == 1);
+	REQUIRE(c1.get() == 2);
+
+	decltype(auto) c4 = --c1;
+	static_assert(std::is_same_v<decltype(c4), counter&>);
+	REQUIRE(c1.get() == 1);
+
+	decltype(auto) c5 = c1--;
+	static_assert(std::is_same_v<decltype(c5), counter>);
+	REQUIRE(c5.get() == 1);
+	REQUIRE(c1.get() == 0);
+}
 // Negative tests: these are all compile-time checks - there is nothing to run, the point is that
 // the operation must not be available at all for these type combinations.
 //

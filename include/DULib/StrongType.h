@@ -92,6 +92,20 @@ constexpr decltype(auto) operator--(LHS&& x) requires(has_decrement<LHS>) {
 	--x.get();
 	return std::forward<LHS>(x);
 }
+
+template<typename LHS>
+constexpr auto operator++(LHS&& x, int) requires(has_increment<LHS>) {
+	auto old = x;
+	++x.get();
+	return old;
+}
+template<typename LHS>
+constexpr auto operator--(LHS&& x, int) requires(has_decrement<LHS>) {
+	auto old = x;
+	--x.get();
+	return old;
+}
+
 template<typename LHS>
 [[nodiscard]] constexpr auto operator-(LHS&& x) ->decltype(negate(x)) requires(has_negation<LHS>) {
 	return decltype(negate(x)){ -std::forward<LHS>(x).get() };
