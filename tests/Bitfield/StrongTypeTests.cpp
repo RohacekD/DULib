@@ -30,6 +30,13 @@ time_type subtract(time_type, float);
 auto increment(counter) -> counter;
 auto decrement(counter) -> counter;
 
+auto negate(distance) -> distance;
+
+bool logicalAnd(counter, counter);
+bool logicalOr(counter, counter);
+counter binaryAnd(counter, counter);
+counter binaryOr(counter, counter);
+
 static_assert(std::is_same_v<velocity, decltype(std::declval<time_type>() * std::declval<acceleration>())>);
 static_assert(std::is_same_v<velocity, decltype(std::declval<velocity>() + std::declval<velocity>())>);
 
@@ -198,6 +205,41 @@ TEST_CASE("StrongType increment/decrement", "[StrongType][increment/decrement]")
 	static_assert(std::is_same_v<decltype(c5), counter>);
 	REQUIRE(c5.get() == 1);
 	REQUIRE(c1.get() == 0);
+}
+
+TEST_CASE("StrongType logical and binary operators", "[StrongType][logical][binary]") {
+	static_assert(DULib::has_logical_and<counter, counter>);
+	static_assert(DULib::has_logical_or<counter, counter>);
+	static_assert(DULib::has_binary_and<counter, counter>);
+	static_assert(DULib::has_binary_or<counter, counter>);
+
+	counter c0{ 0u };
+	counter c1{ 1u };
+	counter c3{ 3u };  // 0b011
+	counter c5{ 5u };  // 0b101
+
+	REQUIRE((c1 && c1) == true);
+	REQUIRE((c0 && c1) == false);
+	REQUIRE((c0 || c1) == true);
+	REQUIRE((c0 || c0) == false);
+
+	REQUIRE((c5 & c3).get() == 1u);  // 0b101 & 0b011 = 0b001
+	REQUIRE((c5 | c3).get() == 7u);  // 0b101 | 0b011 = 0b111
+}
+
+TEST_CASE("StrongType negate / unary minus", "[StrongType][negate]") {
+	static_assert(DULib::has_negation<distance>);
+
+	constexpr distance d{ 5.f };
+	constexpr auto negated = -d;
+	static_assert(negated.get() == -5.f);
+	REQUIRE(negated.get() == -5.f);
+
+	// non-constexpr call too: a constexpr-only call can be folded entirely at compile time,
+	// leaving no runtime instructions for a coverage tool to see
+	distance rd{ 5.f };
+	auto runtimeNegated = -rd;
+	REQUIRE(runtimeNegated.get() == -5.f);
 }
 // Negative tests: these are all compile-time checks - there is nothing to run, the point is that
 // the operation must not be available at all for these type combinations.
