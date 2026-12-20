@@ -4,7 +4,7 @@
 
 DULib evolves from my other projects as a mix of utilities I am using across my school and personal projects.
 
-Supported standard C++17 and later.
+Supported standard C++20 and later.
 ## Integration
 The library is header-only so far. 
 
@@ -93,8 +93,8 @@ The table below lists every free function DULib's operators look for, and what d
 | `multiply` | `Result multiply(LHS, RHS)` | `operator*`, `operator*=`; also enables `RHS * LHS`  |
 | `divide` | `Result divide(LHS, RHS)` | `operator/`, `operator/=` |
 | `modulo` | `Result modulo(LHS, RHS)` | `operator%`  |
-| `increment` | `Result increment(T)` | prefix `operator++` |
-| `decrement` | `Result decrement(T)` | prefix `operator--` |
+| `increment` | `Result increment(T)` | prefix and postfix `operator++` |
+| `decrement` | `Result decrement(T)` | prefix and postfix `operator--` |
 | `negate` | `Result negate(T)` | unary `operator-` |
 | `logicalAnd` | `Result logicalAnd(LHS, RHS)` | `operator&&` |
 | `logicalOr` | `Result logicalOr(LHS, RHS)` | `operator\|\|` |

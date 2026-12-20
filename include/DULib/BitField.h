@@ -1,6 +1,11 @@
 #pragma once
 
 #include <type_traits>
+#include <string>
+#include <initializer_list>
+#include <ostream>
+#include <istream>
+#include <cstddef>
 
 namespace DULib {
 /**
@@ -9,7 +14,7 @@ namespace DULib {
  */
 template<typename Enum>
 struct BitField_UsedBitsCounter {
-  //static constexpr std::size_t usedBits = ...
+	//static constexpr std::size_t usedBits = ...
 };
 
 /**
@@ -18,7 +23,7 @@ struct BitField_UsedBitsCounter {
  */
 template <typename Enum>
 struct enable_BitField_operators {
-  static constexpr bool enable = false;
+	static constexpr bool enable = false;
 };
 
 template<class Enum>
@@ -53,7 +58,7 @@ public:
 	{
 	}
 
-	constexpr BitField(const BitField&& other) noexcept
+	constexpr BitField(BitField&& other) noexcept
 		: m_Flags(other.m_Flags)
 	{
 	}
@@ -117,7 +122,7 @@ public:
 	constexpr BitField& operator=(const BitField& other) noexcept = default;
 	constexpr BitField& operator=(BitField&& other) noexcept = default;
 
-	constexpr BitField& operator^=(const BitField other) noexcept {
+	constexpr BitField& operator^=(const BitField& other) noexcept {
 		m_Flags ^= other.m_Flags;
 		return *this;
 	}
@@ -128,7 +133,7 @@ public:
 		return ret;
 	}
 
-	[[nodiscard]] constexpr BitField operator~() const noexcept{
+	[[nodiscard]] constexpr BitField operator~() const noexcept {
 		constexpr auto mask = GetMaskForUnusedBits();
 		// unused bits should be set to 0 all the time so 
 		// negating them and then xor-ing with mask should set them back to false
@@ -138,12 +143,14 @@ public:
 		return ret;
 	}
 
-	[[nodiscard]] constexpr operator const bool() const noexcept { return m_Flags != 0; }
+	[[nodiscard]] constexpr auto operator<=>(const BitField& other) const noexcept = default;
+
+	[[nodiscard]] constexpr explicit operator const bool() const noexcept { return m_Flags != 0; }
 
 	// Checks
 	[[nodiscard]] constexpr bool all() const noexcept {
 		constexpr auto mask = GetMaskForUnusedBits();
-		return static_cast<value_type>(~(m_Flags^mask)) == 0;
+		return static_cast<value_type>(~(m_Flags ^ mask)) == 0;
 	}
 	[[nodiscard]] constexpr bool any() const noexcept { return !none(); }
 	[[nodiscard]] constexpr bool none() const noexcept { return m_Flags == 0; }
@@ -157,9 +164,9 @@ public:
 		std::string ret;
 		ret.resize(GetUsedBits());
 		std::fill(ret.begin(), ret.end(), zero);
-		for (int i = GetUsedBits() -1; i >= 0; --i)
+		for (int i = GetUsedBits() - 1; i >= 0; --i)
 		{
-			if ((1 << i)&m_Flags)
+			if ((1 << i) & m_Flags)
 			{
 				ret[GetUsedBits() - 1 - i] = one;
 			}
@@ -197,7 +204,7 @@ private:
 
 template <class CharT, class Traits, class Enum>
 std::basic_ostream<CharT, Traits>& operator<<(std::basic_ostream<CharT, Traits>& os,
-  const BitField<Enum>& x)
+	const BitField<Enum>& x)
 {
 	os << x.to_string();
 	return os;
@@ -205,15 +212,15 @@ std::basic_ostream<CharT, Traits>& operator<<(std::basic_ostream<CharT, Traits>&
 
 template <class CharT, class Traits, class Enum>
 std::basic_istream<CharT, Traits>& operator>>(std::basic_istream<CharT, Traits>& is,
-  BitField<Enum>& x) {
-	std::underlying_type_t<Enum> flag = 1;
+	BitField<Enum>& x) {
+  	std::underlying_type_t<Enum> flag = 1 << (BitField_UsedBitsCounter<Enum>::usedBits - 1);
 	std::size_t pos = 0;
 	x = BitField<Enum>();
 	while (!is.eof() && pos < BitField_UsedBitsCounter<Enum>::usedBits) {
 		char ch = is.get();
-		if(ch == '1')
+		if (ch == '1')
 			x.SetFlag(static_cast<Enum>(flag));
-		flag <<= 1;
+		flag >>= 1;
 		pos++;
 	}
 	return is;

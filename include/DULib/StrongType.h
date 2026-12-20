@@ -8,12 +8,12 @@
 #include <utility>
 
 namespace DULib {
-template<typename Underlaying, typename Tag>
+template<typename Underlying, typename Tag>
 struct StrongType;
 
 template<typename T>
 concept is_strong_type = requires(std::remove_cvref_t<T> t) {
-	[]<typename Underlaying, typename Tag>(const StrongType<Underlaying, Tag>&) {}(t);
+	[]<typename Underlying, typename Tag>(const StrongType<Underlying, Tag>&) {}(t);
 };
 
 // unwraps a StrongType to its underlying value, passes anything else (e.g. a POD RHS) through unchanged
@@ -26,16 +26,17 @@ template<typename T>
 	}
 }
 
-template<typename Underlaying, typename Tag>
+template<typename Underlying, typename Tag>
 struct StrongType {
 public:
 	template<typename... Params>
 	constexpr explicit StrongType(Params&&... params)
-		requires std::is_constructible_v<Underlaying, Params...> : m_Value(std::forward<Params>(params)...) {
+		requires std::is_constructible_v<Underlying, Params...> : m_Value(std::forward<Params>(params)...) {
 	}
 
-	[[nodiscard]] DU_LIB_FORCEINLINE constexpr const Underlaying& get() const& { return m_Value; }
-	[[nodiscard]] DU_LIB_FORCEINLINE constexpr const Underlaying&& get()&& { return std::move(m_Value); }
+	[[nodiscard]] DU_LIB_FORCEINLINE constexpr const Underlying& get() const& { return m_Value; }
+	[[nodiscard]] DU_LIB_FORCEINLINE constexpr Underlying& get() & { return m_Value; }
+	[[nodiscard]] DU_LIB_FORCEINLINE constexpr Underlying&& get()&& { return std::move(m_Value); }
 
 	[[nodiscard]] constexpr bool operator==(const StrongType& other) const requires(has_equals<StrongType, StrongType>) {
 		return get() == other.get();
@@ -76,19 +77,35 @@ public:
 
 #pragma endregion
 private:
-	Underlaying m_Value;
+	Underlying m_Value;
 };
 
 #pragma region -- arithmetics
 #pragma region -- unary
 template<typename LHS>
-[[nodiscard]] constexpr auto operator++(LHS&& x) ->decltype(increment(x)) requires(has_increment<LHS>) {
-	return decltype(increment(x)){ ++std::forward<LHS>(x).get() };
+constexpr decltype(auto) operator++(LHS&& x) requires(has_increment<LHS>) {
+	++x.get();
+	return std::forward<LHS>(x);
 }
 template<typename LHS>
-[[nodiscard]] constexpr auto operator--(LHS&& x) ->decltype(decrement(x)) requires(has_decrement<LHS>) {
-	return decltype(decrement(x)){ --std::forward<LHS>(x).get() };
+constexpr decltype(auto) operator--(LHS&& x) requires(has_decrement<LHS>) {
+	--x.get();
+	return std::forward<LHS>(x);
 }
+
+template<typename LHS>
+constexpr auto operator++(LHS&& x, int) requires(has_increment<LHS>) {
+	auto old = x;
+	++x.get();
+	return old;
+}
+template<typename LHS>
+constexpr auto operator--(LHS&& x, int) requires(has_decrement<LHS>) {
+	auto old = x;
+	--x.get();
+	return old;
+}
+
 template<typename LHS>
 [[nodiscard]] constexpr auto operator-(LHS&& x) ->decltype(negate(x)) requires(has_negation<LHS>) {
 	return decltype(negate(x)){ -std::forward<LHS>(x).get() };
