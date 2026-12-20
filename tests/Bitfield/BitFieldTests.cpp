@@ -9,19 +9,19 @@
 
 enum class E_TestEnum : std::uint8_t
 {
-  flag1 = 1,
-  flag2 = 2,
-  flag3 = 4,
-  flag4 = 8,
+	flag1 = 1,
+	flag2 = 2,
+	flag3 = 4,
+	flag4 = 8,
 };
 
 template<>
 struct DULib::BitField_UsedBitsCounter<E_TestEnum> {
-  static constexpr std::size_t usedBits = 4;
+	static constexpr std::size_t usedBits = 4;
 };
 
-template <> struct DULib::enable_BitField_operators<E_TestEnum>  {
-  static constexpr bool enable = true;
+template <> struct DULib::enable_BitField_operators<E_TestEnum> {
+	static constexpr bool enable = true;
 };
 
 TEST_CASE("Bit fields", "[BitField]") {
@@ -109,11 +109,11 @@ TEST_CASE("Bit fields", "[BitField]") {
 		}
 
 		SECTION("ClearFlags(initializer_list)") {
-		  e.ClearFlags({ E_TestEnum::flag2, E_TestEnum::flag1, E_TestEnum::flag3 });
-		  REQUIRE_FALSE(e.CheckFlag(E_TestEnum::flag1));
-		  REQUIRE_FALSE(e.CheckFlag(E_TestEnum::flag2));
-		  REQUIRE_FALSE(e.CheckFlag(E_TestEnum::flag3));
-		  REQUIRE_FALSE(e.CheckFlag(E_TestEnum::flag4));
+			e.ClearFlags({ E_TestEnum::flag2, E_TestEnum::flag1, E_TestEnum::flag3 });
+			REQUIRE_FALSE(e.CheckFlag(E_TestEnum::flag1));
+			REQUIRE_FALSE(e.CheckFlag(E_TestEnum::flag2));
+			REQUIRE_FALSE(e.CheckFlag(E_TestEnum::flag3));
+			REQUIRE_FALSE(e.CheckFlag(E_TestEnum::flag4));
 		}
 	}
 
@@ -246,6 +246,22 @@ TEST_CASE("Bit fields", "[BitField]") {
 	SECTION("operator~()") {
 		REQUIRE((~e).all() == true);
 		REQUIRE((~e).GetFlags() == 15); // only first 4 bits should be set to 1
+	}
+
+	SECTION("operator==") {
+		DULib::BitField<E_TestEnum> e2;
+		DULib::BitField<E_TestEnum> e3;
+		DULib::BitField<E_TestEnum> e4;
+		e2.SetFlag(E_TestEnum::flag1);
+		e3.SetFlag(E_TestEnum::flag2);
+		e4.SetFlag(E_TestEnum::flag1);
+
+		// now e (0) e2(1) e3(2) e4(1)
+		REQUIRE_FALSE(e == e2);
+		REQUIRE(e != e2);
+		REQUIRE_FALSE(e2 == e3);
+		REQUIRE(e2 == e4);
+		REQUIRE_FALSE(e2 != e4);
 	}
 
 	SECTION("all()") {

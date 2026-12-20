@@ -14,7 +14,7 @@ namespace DULib {
  */
 template<typename Enum>
 struct BitField_UsedBitsCounter {
-  //static constexpr std::size_t usedBits = ...
+	//static constexpr std::size_t usedBits = ...
 };
 
 /**
@@ -23,7 +23,7 @@ struct BitField_UsedBitsCounter {
  */
 template <typename Enum>
 struct enable_BitField_operators {
-  static constexpr bool enable = false;
+	static constexpr bool enable = false;
 };
 
 template<class Enum>
@@ -143,7 +143,9 @@ public:
 		return ret;
 	}
 
-	[[nodiscard]] constexpr operator const bool() const noexcept { return m_Flags != 0; }
+	[[nodiscard]] constexpr auto operator<=>(const BitField& other) const noexcept = default;
+
+	[[nodiscard]] constexpr explicit operator const bool() const noexcept { return m_Flags != 0; }
 
 	// Checks
 	[[nodiscard]] constexpr bool all() const noexcept {
@@ -202,7 +204,7 @@ private:
 
 template <class CharT, class Traits, class Enum>
 std::basic_ostream<CharT, Traits>& operator<<(std::basic_ostream<CharT, Traits>& os,
-  const BitField<Enum>& x)
+	const BitField<Enum>& x)
 {
 	os << x.to_string();
 	return os;
