@@ -122,7 +122,7 @@ public:
 	constexpr BitField& operator=(const BitField& other) noexcept = default;
 	constexpr BitField& operator=(BitField&& other) noexcept = default;
 
-	constexpr BitField& operator^=(const BitField other) noexcept {
+	constexpr BitField& operator^=(const BitField& other) noexcept {
 		m_Flags ^= other.m_Flags;
 		return *this;
 	}
